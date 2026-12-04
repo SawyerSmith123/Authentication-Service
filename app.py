@@ -55,5 +55,19 @@ def login():
 
     return jsonify({"status": "success", "token": token})
 
+
+@app.route("/verify", methods=["POST"])
+def verify():
+    data = request.get_json(silent=True)
+    if data is None:
+        return jsonify({"status": "error", "message": "request body must be JSON"}), 400
+
+    token = data.get("token")
+    if token not in tokens:
+        return jsonify({"status": "error", "message": "invalid token"}), 401
+
+    else:
+        return jsonify({"status": "success", "username": tokens[token]})
+
 if __name__ == "__main__":
     app.run(port=5008)
