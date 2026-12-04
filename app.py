@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+import secrets
 
 app = Flask(__name__)
 CORS(app)
@@ -33,6 +34,26 @@ def registration():
 
     users[username] = password
     return jsonify({"status": "success", "message": "account created"})
+
+
+@app.route("/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True)
+
+    error = error_handling(data)
+    if error is not None:
+        return jsonify({"status": "error", "message": error}), 400
+
+    username = data.get("username")
+    password = data.get("password")
+
+    if username not in users or users[username] != password:
+        return jsonify({"status": "error", "message": "invalid username or password"}), 401
+
+    token = secrets.token_hex(16)
+    tokens[token] = username
+
+    return jsonify({"status": "success", "token": token})
 
 if __name__ == "__main__":
     app.run(port=5008)
